@@ -1,0 +1,33 @@
+from pathlib import Path
+
+
+def resolve_file(working_directory: str, file: str):
+    working_directory_path = Path(working_directory).resolve()
+    file_path = Path(file)
+    resolved_file_path = working_directory_path.joinpath(file_path).resolve()
+
+    if not resolved_file_path.is_relative_to(working_directory_path):
+        raise Exception(
+            f'Cannot read "{file_path}" as it is outside the permitted working directory'
+        )
+
+    if not resolved_file_path.is_file():
+        raise Exception(f'File not found or is not a regular file: "{file_path}"')
+
+    return resolved_file_path
+
+
+def resolve_directory(working_directory: str, directory: str):
+    working_directory_path = Path(working_directory).resolve()
+    directory_path = Path(directory)
+    resolved_directory_path = working_directory_path.joinpath(directory_path).resolve()
+
+    if not resolved_directory_path.is_relative_to(working_directory_path):
+        raise Exception(
+            f'Cannot list "{directory}" as it is outside the permitted working directory'
+        )
+
+    if not resolved_directory_path.is_dir():
+        raise Exception(f'"{directory}" is not a directory')
+
+    return resolved_directory_path

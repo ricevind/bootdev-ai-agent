@@ -1,5 +1,5 @@
-from pathlib import Path
 from typing import TypedDict
+import functions.utils as utils
 
 
 class FileInfo(TypedDict):
@@ -10,7 +10,7 @@ class FileInfo(TypedDict):
 
 def get_files_info(working_directory: str, directory=".") -> str:
     try:
-        resolved_directory_path = _resolve_directory(working_directory, directory)
+        resolved_directory_path = utils.resolve_directory(working_directory, directory)
         files_info: list[FileInfo] = []
 
         for file in resolved_directory_path.iterdir():
@@ -30,19 +30,3 @@ def _format_files_info(files_info: list[FileInfo]) -> str:
     ]
 
     return "\n".join(formatted_lines)
-
-
-def _resolve_directory(working_directory: str, directory: str):
-    working_directory_path = Path(working_directory).resolve()
-    directory_path = Path(directory)
-    resolved_directory_path = working_directory_path.joinpath(directory_path).resolve()
-
-    if not resolved_directory_path.is_relative_to(working_directory_path):
-        raise Exception(
-            f'Cannot list "{directory}" as it is outside the permitted working directory'
-        )
-
-    if not resolved_directory_path.is_dir():
-        raise Exception(f'"{directory}" is not a directory')
-
-    return resolved_directory_path
