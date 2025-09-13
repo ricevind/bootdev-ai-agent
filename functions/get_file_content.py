@@ -4,7 +4,7 @@ import functions.config as config
 
 def get_file_content(working_directory, file_path) -> str:
     try:
-        resolved_file_path = utils.resolve_file(working_directory, file_path)
+        resolved_file_path = utils.resolve_file_read(working_directory, file_path)
 
         with open(resolved_file_path, "r") as file:
             content = file.read(config.FILE_CONTENT_LIMIT)

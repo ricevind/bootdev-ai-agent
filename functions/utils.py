@@ -1,7 +1,26 @@
 from pathlib import Path
+import os
 
 
-def resolve_file(working_directory: str, file: str):
+def resolve_file_write(working_directory: str, file: str):
+    working_directory_path = Path(working_directory).resolve()
+    file_path = Path(file)
+    resolved_file_path = working_directory_path.joinpath(file_path).resolve()
+
+    if not resolved_file_path.is_relative_to(working_directory_path):
+        raise Exception(
+            f'Cannot write to "{file_path}" as it is outside the permitted working directory'
+        )
+
+    if not resolved_file_path.is_file():
+        resolved_file_directory_path = resolved_file_path.parent
+        if not resolved_file_directory_path.exists():
+            os.makedirs(resolved_file_directory_path)
+
+    return resolved_file_path
+
+
+def resolve_file_read(working_directory: str, file: str):
     working_directory_path = Path(working_directory).resolve()
     file_path = Path(file)
     resolved_file_path = working_directory_path.joinpath(file_path).resolve()
