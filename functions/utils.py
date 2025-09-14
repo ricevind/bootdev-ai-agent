@@ -2,6 +2,25 @@ from pathlib import Path
 import os
 
 
+def resolve_python_file(working_directory: str, file: str):
+    working_directory_path = Path(working_directory).resolve()
+    file_path = Path(file)
+    resolved_file_path = working_directory_path.joinpath(file_path).resolve()
+
+    if not resolved_file_path.is_relative_to(working_directory_path):
+        raise Exception(
+            f'Cannot execute "{file_path}" as it is outside the permitted working directory'
+        )
+
+    if not resolved_file_path.is_file():
+        raise Exception(f'File "{file_path}" not found.')
+
+    if not resolved_file_path.suffix == ".py":
+        raise Exception(f'{file_path}" is not a Python file.')
+
+    return resolved_file_path
+
+
 def resolve_file_write(working_directory: str, file: str):
     working_directory_path = Path(working_directory).resolve()
     file_path = Path(file)
