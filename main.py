@@ -103,29 +103,45 @@ def main() -> None:
         types.Content(role="user", parts=[types.Part(text=prompt)])
     ]
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash-001",
-        contents=messages,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT, tools=[available_functions]
-        ),
-    )
+    iteration_count = 0
 
-    if response.function_calls:
-        for function_call in response.function_calls:
-            function_call_result = call_function(function_call, verbose)
-            if not function_call_result.parts:
-                raise Exception("Fatal tool call")
+    while True:
+        iteration_count += 1
 
-            match function_call_result.parts[0].function_response:
-                case None:
-                    raise Exception("Fatal tool response")
-                case function_response:
-                    print(
-                        f"-> {function_response.response['result'] if function_response.response else {}}"
-                    )
+        if iteration_count > 20:
+            raise Exception("Reached iteration limit")
 
-        return
+        response = client.models.generate_content(
+            model="gemini-2.0-flash-001",
+            contents=messages,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT, tools=[available_functions]
+            ),
+        )
+
+        if response.function_calls:
+
+            for index, function_call in enumerate(response.function_calls):
+                if response.candidates:
+                    function_call_request = response.candidates[index]
+                    function_call_request_content = function_call_request.content
+                    if function_call_request_content:
+                        messages.append(function_call_request_content)
+
+                function_call_result = call_function(function_call, verbose)
+                if not function_call_result.parts:
+                    raise Exception("Fatal tool call")
+
+                match function_call_result.parts[0].function_response:
+                    case None:
+                        raise Exception("Fatal tool response")
+                    case _:
+                        messages.append(function_call_result)
+
+            continue
+
+        if response.text:
+            break
 
     print(response.text)
     if verbose and response.usage_metadata:
